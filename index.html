@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 안전점검 보고서 뷰어</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;600&family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #faf9f5;
+      --cream-dark: #f2efe8;
+      --clay: #cc785c;
+      --clay-light: #e8a08a;
+      --clay-pale: #f5e6e0;
+      --ink: #1a1814;
+      --ink-mid: #4a4640;
+      --ink-light: #8a8480;
+      --rule: #ddd9d0;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6b84a;
+      --warn-text: #8a6a10;
+      --card-shadow: 0 2px 12px rgba(26,24,20,0.07), 0 1px 3px rgba(26,24,20,0.05);
+      --card-shadow-hover: 0 8px 32px rgba(204,120,92,0.14), 0 2px 8px rgba(26,24,20,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      border-bottom: 2px solid var(--clay);
+    }
+
+    .site-header .org-label {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--clay-light);
+      opacity: 0.9;
+    }
+
+    .site-header .year-badge {
+      font-family: 'Fraunces', serif;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--cream);
+      opacity: 0.5;
+      font-style: italic;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 52px 40px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 320px;
+      background: linear-gradient(135deg, transparent 0%, rgba(204,120,92,0.12) 100%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 40px; right: 40px;
+      height: 1px;
+      background: linear-gradient(to right, var(--clay), transparent);
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--clay);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-subtitle {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(250,249,245,0.5);
+      margin-bottom: 28px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-value {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--clay-light);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: rgba(250,249,245,0.4);
+      text-transform: uppercase;
+    }
+
+    .stat-divider {
+      width: 1px;
+      background: rgba(250,249,245,0.12);
+      align-self: stretch;
+    }
+
+    /* ── CONTROLS ── */
+    .controls-bar {
+      padding: 20px 40px;
+      background: var(--cream-dark);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 480px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-light);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px 0 42px;
+      border: 1.5px solid var(--rule);
+      border-radius: 6px;
+      background: var(--cream);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--clay);
+      box-shadow: 0 0 0 3px rgba(204,120,92,0.12);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-light);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-light);
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 50%;
+      display: none;
+      transition: color 0.15s;
+    }
+
+    .clear-btn:hover { color: var(--clay); }
+    .clear-btn.visible { display: block; }
+
+    .result-count {
+      font-size: 12px;
+      color: var(--ink-light);
+      white-space: nowrap;
+    }
+
+    .result-count strong {
+      color: var(--clay);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .filter-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tag {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--rule);
+      background: var(--cream);
+      color: var(--ink-mid);
+      transition: all 0.15s;
+      letter-spacing: 0.03em;
+    }
+
+    .filter-tag:hover,
+    .filter-tag.active {
+      border-color: var(--clay);
+      background: var(--clay);
+      color: white;
+    }
+
+    /* ── MAIN GRID ── */
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 40px 60px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(221,217,208,0.6);
+      animation: cardIn 0.35s ease both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--cream-dark);
+      gap: 10px;
+    }
+
+    .chapter-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      background: var(--clay);
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .chapter-badge .badge-label {
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .chapter-badge .badge-num {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .card-title-wrap { flex: 1; }
+
+    .card-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--ink-light);
+      margin-top: 4px;
+    }
+
+    .badge-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-warn .warn-icon { font-size: 11px; }
+
+    .card-body {
+      padding: 16px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .body-text {
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink-mid);
+      font-weight: 300;
+    }
+
+    .body-text mark {
+      background: rgba(204,120,92,0.18);
+      color: var(--clay);
+      border-radius: 2px;
+      padding: 0 1px;
+      font-weight: 500;
+    }
+
+    .body-text strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* contradiction list inside card */
+    .contradiction-list {
+      margin-top: 6px;
+      padding: 10px 12px;
+      background: var(--warn-bg);
+      border-left: 3px solid var(--warn-border);
+      border-radius: 0 6px 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .contradiction-list .c-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--warn-text);
+      margin-bottom: 2px;
+    }
+
+    .contradiction-list .c-item {
+      font-size: 11.5px;
+      color: var(--warn-text);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .contradiction-list .c-item::before {
+      content: '⚠';
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      opacity: 0.3;
+    }
+
+    .empty-msg {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 16px;
+      color: var(--ink-light);
+      font-weight: 300;
+    }
+
+    .empty-sub {
+      font-size: 12px;
+      color: var(--ink-light);
+      opacity: 0.7;
+    }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      background: var(--ink);
+      color: rgba(250,249,245,0.35);
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 680px) {
+      .site-header { padding: 0 20px; }
+      .hero { padding: 36px 20px 32px; }
+      .controls-bar { padding: 16px 20px; }
+      .main-content { padding: 24px 20px 48px; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="site-header">
+  <span class="org-label">행정안전부 · 안전정책총괄과</span>
+  <span class="year-badge">2026</span>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-eyebrow">Government Safety Inspection Report</div>
+  <h1 class="hero-title">2026 종합 안전점검<br>결과 보고서</h1>
+  <p class="hero-subtitle">2026년 상반기 행정안전부 안전점검 종합 결과 — 가상자료</p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-value">450건</span>
+      <span class="stat-label">총 점검</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value">120건</span>
+      <span class="stat-label">지적사항</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value">85%</span>
+      <span class="stat-label">시정 완료율</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value">92%</span>
+      <span class="stat-label">예산 집행률</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTROLS ── -->
+<div class="controls-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input
+      class="search-input"
+      id="searchInput"
+      type="text"
+      placeholder="제목 또는 본문 검색…"
+      autocomplete="off"
+    />
+    <button class="clear-btn" id="clearBtn" title="검색어 지우기">✕</button>
+  </div>
+
+  <div class="result-count" id="resultCount">
+    전체 <strong id="countNum">5</strong>개 장
+  </div>
+
+  <div class="filter-tags">
+    <button class="filter-tag active" data-filter="all">전체</button>
+    <button class="filter-tag" data-filter="warn">⚠ 모순 감지</button>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="main-content">
+  <div class="cards-grid" id="cardsGrid">
+    <!-- Cards injected by JS -->
+  </div>
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  본 자료는 가상자료(seed=205)이며 실제 행정 자료와 무관합니다 · CDSA
+</footer>
+
+<script>
+/* ── DATA ── */
+const CHAPTERS = [
+  {
+    "장": "1",
+    "제목": "개요",
+    "본문": "본 보고서는 행정안전부 안전정책총괄과가 2026년 상반기 실시한 종합 안전점검 결과를 정리한 자료다.\n\n총 점검 건수는 **450건**이며, 지적사항 **120건** 중 시정 완료율은 **85%**이다. 예산 집행률은 **92%**, 총괄책임자는 **권혁수** 안전정책총괄과장이다."
+  },
+  {
+    "장": "2",
+    "제목": "분야별 결과",
+    "본문": "분야별 점검은 시설안전·교통안전·재난안전·산업안전 4개 분야로 진행됐다. 분야별 총합은 **450건**과 일치한다.\n\n지적사항 **115건** 중 80% 이상이 1분기 내 시정되었으며, 누적 시정 완료율은 **85%**으로 집계됐다. <!-- 모순: 지적사항 오답값 -->"
+  },
+  {
+    "장": "3",
+    "제목": "예산 운용",
+    "본문": "상반기 예산 집행률 **90%**은 전년 동기 대비 5%p 상승한 수치다. <!-- 모순: 예산집행률 오답값 -->\n\n총괄 운영은 **권혁수** 과장이 직접 주재했고, 분기별 점검회의 5회를 개최했다."
+  },
+  {
+    "장": "4",
+    "제목": "향후 계획",
+    "본문": "하반기에는 추가 점검 **440건**을 목표로 추진한다. <!-- 모순: 총점검건수 오답값 -->\n\n상반기 시정 완료율 **82%** 수준에 머문 일부 지자체는 추가 컨설팅 대상으로 지정한다. <!-- 모순: 시정완료율 오답값 -->"
+  },
+  {
+    "장": "5",
+    "제목": "결론",
+    "본문": "행정안전부 안전정책총괄과는 2026년 상반기 동안 **450건**의 안전점검을 차질 없이 완료했다. 총괄 책임은 **권혁주** 과장이 맡았으며, 향후에도 분기별 점검 체계를 강화한다. <!-- 모순: 총괄책임자 오답값 -->"
+  }
+];
+
+/* ── HELPERS ── */
+
+// Extract <!-- ... --> comments from body text
+function extractComments(text) {
+  const re = /<!--\s*(.*?)\s*-->/g;
+  const comments = [];
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    comments.push(m[1].trim());
+  }
+  return comments;
+}
+
+// Strip HTML comments from text
+function stripComments(text) {
+  return text.replace(/<!--.*?-->/g, '').trim();
+}
+
+// Convert **bold** markdown + newlines to HTML
+function parseMarkdown(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+}
+
+// Highlight search term in text (after stripping comments)
+function highlight(html, keyword) {
+  if (!keyword) return html;
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(${escaped})`, 'gi');
+  return html.replace(re, '<mark>$1</mark>');
+}
+
+/* ── CARD BUILDER ── */
+function buildCard(chapter, keyword, filterWarn) {
+  const rawBody    = chapter.본문;
+  const comments   = extractComments(rawBody);
+  const cleanBody  = stripComments(rawBody);
+  const hasWarn    = comments.length > 0;
+
+  // Search matching (against clean text)
+  const searchText = (chapter.제목 + ' ' + cleanBody).toLowerCase();
+  const kw = keyword.toLowerCase().trim();
+  const kwMatch = !kw || searchText.includes(kw);
+
+  // Filter: warn only
+  if (filterWarn && !hasWarn) return null;
+  if (!kwMatch) return null;
+
+  // Build HTML body with highlight
+  let bodyHtml = parseMarkdown(cleanBody);
+  if (kw) bodyHtml = highlight(bodyHtml, keyword.trim());
+
+  // Contradiction items
+  const contradictions = comments.map(c => {
+    // Extract label after '모순:' if present
+    return c.replace(/^모순:\s*/, '');
+  });
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="chapter-badge">
+        <span class="badge-label">제${chapter.장}장</span>
+        <span class="badge-num">${chapter.장}</span>
+      </div>
+      <div class="card-title-wrap">
+        <div class="card-title">${chapter.제목}</div>
+        <div class="card-meta">Chapter ${chapter.장} · 2026 상반기 안전점검</div>
+      </div>
+      ${hasWarn ? `<div class="badge-warn"><span class="warn-icon">⚠</span>모순 ${contradictions.length}건</div>` : ''}
+    </div>
+    <div class="card-body">
+      <div class="body-text"><p>${bodyHtml}</p></div>
+      ${hasWarn ? `
+        <div class="contradiction-list">
+          <div class="c-title">감지된 모순 항목</div>
+          ${contradictions.map(c => `<div class="c-item">${c}</div>`).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  return card;
+}
+
+/* ── RENDER ── */
+let currentFilter = 'all';
+
+function render() {
+  const keyword    = document.getElementById('searchInput').value;
+  const filterWarn = currentFilter === 'warn';
+  const grid       = document.getElementById('cardsGrid');
+  const countEl    = document.getElementById('countNum');
+  const clearBtn   = document.getElementById('clearBtn');
+  const resultCount= document.getElementById('resultCount');
+
+  // Clear grid
+  grid.innerHTML = '';
+
+  // Show/hide clear button
+  if (keyword.trim()) {
+    clearBtn.classList.add('visible');
+  } else {
+    clearBtn.classList.remove('visible');
+  }
+
+  let count = 0;
+  let delay = 0;
+
+  CHAPTERS.forEach(ch => {
+    const card = buildCard(ch, keyword, filterWarn);
+    if (card) {
+      card.style.animationDelay = `${delay}ms`;
+      grid.appendChild(card);
+      count++;
+      delay += 50;
+    }
+  });
+
+  // Update count
+  countEl.textContent = count;
+  if (keyword.trim()) {
+    resultCount.innerHTML = `"<em>${keyword.trim()}</em>" 검색 결과 <strong id="countNum">${count}</strong>개 장`;
+  } else if (filterWarn) {
+    resultCount.innerHTML = `모순 감지 <strong id="countNum">${count}</strong>개 장`;
+  } else {
+    resultCount.innerHTML = `전체 <strong id="countNum">${count}</strong>개 장`;
+  }
+
+  // Empty state
+  if (count === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `
+      <div class="empty-icon">🔍</div>
+      <div class="empty-msg">검색 결과가 없습니다</div>
+      <div class="empty-sub">"${keyword}" 에 해당하는 장을 찾을 수 없습니다.</div>
+    `;
+    grid.appendChild(empty);
+  }
+}
+
+/* ── EVENTS ── */
+document.getElementById('searchInput').addEventListener('input', render);
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  render();
+  document.getElementById('searchInput').focus();
+});
+
+document.querySelectorAll('.filter-tag').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+/* ── INIT ── */
+render();
+</script>
+</body>
+</html>
